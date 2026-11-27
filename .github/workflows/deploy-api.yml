@@ -3,6 +3,14 @@ name: Build and deploy API to DigitalOcean
 on:
   push:
     branches: [main]
+    # Build and deploy the API only when its inputs change.
+    paths:
+      - 'apps/api/**'
+      - 'apps/web/package.json'
+      - 'deploy/digitalocean/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
   workflow_dispatch:
 
 permissions:

@@ -1,3 +1,5 @@
+import { Button } from "@/shared/ui";
+
 export function ErrorScreen() {
   const homeUrl = new URL(import.meta.env.BASE_URL, window.location.origin).toString();
 
@@ -11,12 +13,12 @@ export function ErrorScreen() {
           Не удалось открыть этот экран. Перезагрузите приложение или вернитесь на главную.
         </p>
         <div className="app-error-actions">
-          <button className="app-error-primary" onClick={() => window.location.reload()}>
+          <Button className="app-error-primary" onClick={() => window.location.reload()}>
             Перезагрузить приложение
-          </button>
-          <button className="app-error-secondary" onClick={() => window.location.assign(homeUrl)}>
+          </Button>
+          <Button variant="outline" className="app-error-secondary" onClick={() => window.location.assign(homeUrl)}>
             На главную
-          </button>
+          </Button>
         </div>
       </section>
     </main>

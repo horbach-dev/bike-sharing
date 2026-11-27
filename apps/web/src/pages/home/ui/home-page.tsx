@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { buttonVariants } from "@/shared/ui/button";
+import { Button, buttonVariants, Card } from "@/shared/ui";
 import { contentApi, type Article, type HomeContent, type Story } from "@/shared/api/content";
 import { publicAsset } from "@/shared/lib/public-asset";
 import "./home-page.css";
@@ -34,7 +34,7 @@ function StoryViewer({ story, onClose }: { story: Story; onClose: () => void }) 
   const external = story.linkUrl?.startsWith("http");
   return <div className="story-modal" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <article className="story-viewer" style={{ backgroundImage: "linear-gradient(180deg,#102d2830 0%,#102d28d9 100%),url('" + story.posterUrl + "')" }}>
-      <button className="story-close" onClick={onClose} aria-label="Закрыть">×</button>
+      <Button variant="ghost" size="icon" className="story-close" onClick={onClose} aria-label="Закрыть">×</Button>
       <div className="story-progress"><i /></div>
       <div className="story-copy"><small>SCOOT · НЯЧАНГ</small><h2>{story.title}</h2><p>{story.text}</p>{story.description && <span>{story.description}</span>}
         {story.linkUrl && (external ? <a className={buttonVariants({ className: "story-action" })} href={story.linkUrl} target="_blank" rel="noreferrer">{story.linkLabel ?? "Подробнее"} ↗</a> : <Link className={buttonVariants({ className: "story-action" })} to={story.linkUrl} onClick={onClose}>{story.linkLabel ?? "Открыть"} ↗</Link>)}
@@ -66,9 +66,9 @@ export function HomePage() {
     <section className="home-stories" aria-labelledby="stories-heading">
       <div className="home-section-heading"><div><span className="home-eyebrow">СЕГОДНЯ В ГОРОДЕ</span><h2 id="stories-heading">Истории и новости</h2></div><Link to="/guides">Все публикации <b>↗</b></Link></div>
       <div className="story-rail">
-        {stories.map((story, index) => <button className="story-bubble" key={story.id} onClick={() => setActiveStory(story)}>
+        {stories.map((story, index) => <Button variant="ghost" className="story-bubble h-auto p-0" key={story.id} onClick={() => setActiveStory(story)}>
           <span className={"story-ring " + (index === 0 ? "story-ring--new" : "")}><img src={story.posterUrl} alt="" /></span><span>{story.title}</span>
-        </button>)}
+        </Button>)}
       </div>
     </section>
 
@@ -90,9 +90,9 @@ export function HomePage() {
 
     <section className="home-exchange">
       <div className="exchange-intro"><span className="home-eyebrow">ОБМЕН В НЯЧАНГЕ</span><h2>Курс валют</h2><p>Курсы и партнёрские предложения будут обновляться через Minyao после настройки интеграции.</p><Link to="/partners">О партнёрах ↗</Link></div>
-      <div className="exchange-card"><div className="exchange-card-top"><span className="exchange-mark">₫</span><span><b>Актуальные курсы</b><small>{rates.length ? "Партнёрский источник" : "Интеграция готовится"}</small></span><span className="exchange-sun">☀</span></div>
+      <Card className="exchange-card"><div className="exchange-card-top"><span className="exchange-mark">₫</span><span><b>Актуальные курсы</b><small>{rates.length ? "Партнёрский источник" : "Интеграция готовится"}</small></span><span className="exchange-sun">☀</span></div>
         {rates.length ? rates.slice(0, 3).map((rate) => <a className="rate-line" key={rate.id} href={rate.partner?.affiliateUrl ?? undefined} target={rate.partner?.affiliateUrl ? "_blank" : undefined} rel="noreferrer"><span>{rate.baseCode} <i>→</i> {rate.quoteCode}</span><b>{Number(rate.rate).toLocaleString("ru-RU", { maximumFractionDigits: 2 })}</b><small>{rate.partner?.name ?? rate.sourceLabel ?? "Источник"}</small></a>) : <div className="rate-empty"><b>Minyao · скоро</b><span>Добавим данные и партнёрскую ссылку в админке.</span></div>}
-      </div>
+      </Card>
     </section>
 
     <Link className="home-housing-banner" to="/housing">

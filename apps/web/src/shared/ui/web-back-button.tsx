@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { isTelegramMiniApp } from "@/shared/lib/telegram";
@@ -15,13 +16,13 @@ export function WebBackButton({ className }: WebBackButtonProps) {
   if (isTelegramMiniApp() || pathname === "/") return null;
 
   return (
-    <button
+    <Button variant="ghost"
       className={className}
       type="button"
       aria-label={t("← Назад")}
       onClick={() => navigateBackWithinApp(navigate, pathname)}
     >
       {t("← Назад")}
-    </button>
+    </Button>
   );
 }

@@ -26,7 +26,8 @@ function PrimaryNavigation() {
 
 export function PrimaryNavigationLayout() {
   const { pathname } = useLocation();
-  const showNavigation = !pathname.startsWith("/admin") && pathname !== "/investors";
+  const page = pathname.replace(/\/+$/, "");
+  const showNavigation = !page.startsWith("/admin") && page !== "/investors";
 
   return (
     <>

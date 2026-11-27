@@ -51,10 +51,10 @@ export function SelectField({
       disabled={disabled}
       required={required}
     >
-      <SelectTrigger className={className} aria-label={ariaLabel}>
+      <SelectTrigger className={className ?? "w-full"} aria-label={ariaLabel}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent className={contentClassName}>
+      <SelectContent className={contentClassName} position="popper" align="start">
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value === "" ? emptyValue : option.value} disabled={option.disabled}>
             {option.label}

@@ -2,7 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { contentApi, type Listing, type ListingCategory } from "@/shared/api/content";
-import { Button } from "@/shared/ui";
+import { Button, Card, Input, Label, SelectField } from "@/shared/ui";
 import { ListingSubmissionForm } from "./listing-submission-form";
 import { publicAsset } from "@/shared/lib/public-asset";
 import { ServiceHeader } from "@/shared/ui/service-header";
@@ -83,8 +83,8 @@ function HousingDistrictMap({ selected, counts, onChange }: { selected: HousingD
         <div className="housing-map-foot"><span><i />Схема районов Нячанга</span><span>Выберите область на карте</span></div>
       </div>
       <div className="housing-district-list">
-        <button type="button" className={"housing-district-all " + (!selected ? "is-active" : "")} onClick={() => onChange("")} aria-pressed={!selected}><span><b>Весь Нячанг</b><small>Показать все районы</small></span><strong>{total}</strong></button>
-        {housingDistricts.map((district) => <button type="button" key={district.id} className={"housing-district-option " + (selected === district.id ? "is-active" : "")} onClick={() => choose(district.id)} aria-pressed={selected === district.id}><span><b>{district.label}</b><small>{district.caption}</small></span><strong>{counts[district.id]}</strong></button>)}
+        <Button variant="ghost" type="button" className={"housing-district-all " + (!selected ? "is-active" : "")} onClick={() => onChange("")} aria-pressed={!selected}><span><b>Весь Нячанг</b><small>Показать все районы</small></span><strong>{total}</strong></Button>
+        {housingDistricts.map((district) => <Button variant="ghost" type="button" key={district.id} className={"housing-district-option " + (selected === district.id ? "is-active" : "")} onClick={() => choose(district.id)} aria-pressed={selected === district.id}><span><b>{district.label}</b><small>{district.caption}</small></span><strong>{counts[district.id]}</strong></Button>)}
       </div>
     </div>
   </section>;
@@ -98,7 +98,7 @@ function ListingGallery({ images, title }: { images: string[]; title: string }) 
   }
   return <>
     <img src={gallery[index % gallery.length]} alt={title} loading="lazy" />
-    {gallery.length > 1 && <><button type="button" className="gallery-control gallery-control--left" aria-label="Предыдущее фото" onClick={() => move(-1)}>‹</button><button type="button" className="gallery-control gallery-control--right" aria-label="Следующее фото" onClick={() => move(1)}>›</button><span className="gallery-count">{index + 1} / {gallery.length}</span></>}
+    {gallery.length > 1 && <><Button variant="ghost" type="button" className="gallery-control p-0 gallery-control--left" aria-label="Предыдущее фото" onClick={() => move(-1)}>‹</Button><Button variant="ghost" type="button" className="gallery-control p-0 gallery-control--right" aria-label="Следующее фото" onClick={() => move(1)}>›</Button><span className="gallery-count">{index + 1} / {gallery.length}</span></>}
   </>;
 }
 
@@ -176,19 +176,53 @@ export function CatalogPage() {
     <section className="listing-submit-cta"><div><b>{section === "housing" ? "Сдаёте жильё?" : "Есть байк для каталога?"}</b><span>{section === "housing" ? "Добавьте апартаменты с фото и точкой на карте." : "Предложите байк в аренду или на продажу."}</span></div><Button type="button" onClick={() => setSubmissionOpen((open) => !open)}>{submissionOpen ? "Закрыть форму" : section === "housing" ? "Разместить жильё" : "Разместить объявление"}</Button></section>
     {submissionOpen && <ListingSubmissionForm key={info.category} category={info.category} onClose={() => setSubmissionOpen(false)} />}
     {section === "housing" && <HousingDistrictMap selected={activeDistrict} counts={housingDistrictCounts} onChange={setDistrict} />}
-    {section === "rentals" && <section className="popular-scooters"><div className="popular-scooters-heading"><div><span className="service-eyebrow">ПАРК НЯЧАНГА</span><h2>Популярные скутеры</h2><p>Выберите модель, чтобы отфильтровать предложения аренды. Наличие смотрите в карточках.</p></div><span className="popular-scooter-mark">✦</span></div><div className="popular-scooter-grid">{popularScooters.map((scooter) => <button type="button" key={scooter.model} className={"popular-scooter " + (search === scooter.model ? "is-active" : "")} aria-pressed={search === scooter.model} onClick={() => setSearch(search === scooter.model ? "" : scooter.model)}><span className="popular-scooter-icon">🛵</span><span className="popular-scooter-copy"><small>{scooter.model.split(" ")[0]}</small><b>{scooter.model.replace(scooter.model.split(" ")[0] + " ", "")}</b><i>{scooter.note}</i></span><span className="popular-scooter-arrow">↗</span></button>)}</div></section>}
-    <div className="catalog-toolbar"><label className="catalog-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={section === "housing" ? "Район, название или удобство" : "Модель или название"} /></label><input className="catalog-price" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} type="number" min="0" disabled={!currencyFilter} placeholder="Цена от" aria-label={`Минимальная цена${currencyFilter ? ` в ${currencyFilter}` : "; сначала выберите валюту"}`} /><input className="catalog-price" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} type="number" min="0" disabled={!currencyFilter} placeholder="Цена до" aria-label={`Максимальная цена${currencyFilter ? ` в ${currencyFilter}` : "; сначала выберите валюту"}`} /><select className="catalog-sort" value={currencyFilter} onChange={(event) => { setCurrencyFilter(event.target.value); setMinPrice(""); setMaxPrice(""); if (!event.target.value && sortMode !== "new") setSortMode("new"); }} aria-label="Валюта цен"><option value="">Все валюты</option><option value="VND">Донги · ₫</option><option value="USD">Доллары · $</option><option value="RUB">Рубли · ₽</option></select>{section === "housing" && <><input className="catalog-price" value={minArea} onChange={(event) => setMinArea(event.target.value)} type="number" min="0" placeholder="От м²" aria-label="Минимальная площадь" /><input className="catalog-price" value={amenity} onChange={(event) => setAmenity(event.target.value)} placeholder="Удобство" aria-label="Удобство" /><select className="catalog-sort" value={bedrooms} onChange={(event) => setBedrooms(event.target.value)} aria-label="Количество спален"><option value="">Спальни</option><option value="1">1 спальня</option><option value="2">2 спальни</option><option value="3">3+ спальни</option></select></>}<button className={"filter-chip " + (onlyPromoted ? "filter-chip--active" : "")} onClick={() => setOnlyPromoted((value) => !value)}>✦ В топе</button><select className="catalog-sort" value={sortMode} onChange={(event) => setSortMode(event.target.value)} aria-label="Сортировка"><option value="new">Сначала новые</option><option value="price-asc" disabled={!currencyFilter}>Сначала дешевле</option><option value="price-desc" disabled={!currencyFilter}>Сначала дороже</option></select></div>
+    {section === "rentals" && <section className="popular-scooters"><div className="popular-scooters-heading"><div><span className="service-eyebrow">ПАРК НЯЧАНГА</span><h2>Популярные скутеры</h2><p>Выберите модель, чтобы отфильтровать предложения аренды. Наличие смотрите в карточках.</p></div><span className="popular-scooter-mark">✦</span></div><div className="popular-scooter-grid">{popularScooters.map((scooter) => <Button variant="ghost" type="button" key={scooter.model} className={"popular-scooter " + (search === scooter.model ? "is-active" : "")} aria-pressed={search === scooter.model} onClick={() => setSearch(search === scooter.model ? "" : scooter.model)}><span className="popular-scooter-icon">🛵</span><span className="popular-scooter-copy"><small>{scooter.model.split(" ")[0]}</small><b>{scooter.model.replace(scooter.model.split(" ")[0] + " ", "")}</b><i>{scooter.note}</i></span><span className="popular-scooter-arrow">↗</span></Button>)}</div></section>}
+    <div className="catalog-toolbar">
+      <Label className="catalog-search">
+        <span aria-hidden="true">⌕</span>
+        <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Поиск объявлений" placeholder={section === "housing" ? "Район, название или удобство" : "Модель или название"} />
+      </Label>
+      <SelectField className="catalog-sort" value={currencyFilter} onValueChange={(value) => {
+        setCurrencyFilter(value);
+        setMinPrice("");
+        setMaxPrice("");
+        if (!value && sortMode !== "new") setSortMode("new");
+      }} aria-label="Валюта цен" options={[
+        { value: "", label: "Все валюты" },
+        { value: "VND", label: "Донги · ₫" },
+        { value: "USD", label: "Доллары · $" },
+        { value: "RUB", label: "Рубли · ₽" },
+      ]} />
+      <Input className="catalog-price" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} type="number" min="0" disabled={!currencyFilter} placeholder="Цена от" aria-label={`Минимальная цена${currencyFilter ? ` в ${currencyFilter}` : "; сначала выберите валюту"}`} />
+      <Input className="catalog-price" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} type="number" min="0" disabled={!currencyFilter} placeholder="Цена до" aria-label={`Максимальная цена${currencyFilter ? ` в ${currencyFilter}` : "; сначала выберите валюту"}`} />
+      {section === "housing" && <>
+        <Input className="catalog-price" value={minArea} onChange={(event) => setMinArea(event.target.value)} type="number" min="0" placeholder="От м²" aria-label="Минимальная площадь" />
+        <Input className="catalog-price" value={amenity} onChange={(event) => setAmenity(event.target.value)} placeholder="Удобство" aria-label="Удобство" />
+        <SelectField className="catalog-sort" value={bedrooms} onValueChange={setBedrooms} aria-label="Количество спален" options={[
+          { value: "", label: "Спальни" },
+          { value: "1", label: "1 спальня" },
+          { value: "2", label: "2 спальни" },
+          { value: "3", label: "3+ спальни" },
+        ]} />
+      </>}
+      <Button type="button" variant="outline" className={"filter-chip " + (onlyPromoted ? "filter-chip--active" : "")} aria-pressed={onlyPromoted} onClick={() => setOnlyPromoted((value) => !value)}>✦ В топе</Button>
+      <SelectField className="catalog-sort" value={sortMode} onValueChange={setSortMode} aria-label="Сортировка" options={[
+        { value: "new", label: "Сначала новые" },
+        { value: "price-asc", label: "Сначала дешевле", disabled: !currencyFilter },
+        { value: "price-desc", label: "Сначала дороже", disabled: !currencyFilter },
+      ]} />
+    </div>
     <div className="catalog-meta"><span>{query.isError ? "Подборка · демонстрационные карточки" : fromApi.length + " объявлений"}</span><span>Нячанг, Вьетнам</span></div>
     {query.isError && <p className="service-inline-note">Подключение к API появится после настройки сервера. Пока показаны карточки-примеры.</p>}
     <section className={"listing-grid " + (section === "housing" ? "listing-grid--housing" : "")}>
-      {items.map((item) => <article className="listing-card" key={item.id}>
-        <div className="listing-photo"><ListingGallery images={item.imageUrls ?? []} title={item.title} />{item.promotedUntil && <span className="listing-top-badge">В ТОПЕ</span>}<button className="listing-favorite" aria-label="Сохранить">♡</button></div>
+      {items.map((item) => <Card role="article" className="listing-card" key={item.id}>
+        <div className="listing-photo"><ListingGallery images={item.imageUrls ?? []} title={item.title} />{item.promotedUntil && <span className="listing-top-badge">В ТОПЕ</span>}<Button variant="ghost" className="listing-favorite p-0" aria-label="Сохранить">♡</Button></div>
         <div className="listing-body"><div className="listing-price">{priceText(item.price, item.currency)}{item.category === "BIKE_RENTAL" && <small>/ сутки</small>}</div><h2>{item.title}</h2><p>{item.description}</p>
           {section === "housing" && <div className="housing-specs"><span>{item.areaSqm ?? "—"} м²</span><span>{item.bedrooms ?? "—"} спальни</span><span>{item.bathrooms ?? "—"} санузел</span></div>}
           {section === "housing" && <div className="housing-amenities">{item.hasTv && <span>ТВ</span>}{item.hasFridge && <span>Холодильник</span>}{item.hasTables && <span>Стол</span>}{item.amenities?.slice(0, 2).map((tag) => <span key={tag}>{tag}</span>)}</div>}
-          <div className="listing-foot"><span>{item.address ?? (section === "rentals" ? "Нячанг · автомат" : "Нячанг")}</span><button>Подробнее ↗</button></div>
+          <div className="listing-foot"><span>{item.address ?? (section === "rentals" ? "Нячанг · автомат" : "Нячанг")}</span><Button variant="ghost" className="h-auto p-0">Подробнее ↗</Button></div>
         </div>
-      </article>)}
+      </Card>)}
     </section>
     {!items.length && !query.isLoading && <div className="empty-catalog"><span>✦</span><h2>Пока нет объявлений</h2><p>Здесь появятся проверенные предложения из каталога.</p></div>}
     <div ref={sentinelRef} className="catalog-sentinel" aria-live="polite">{query.isFetchingNextPage ? "Загружаем ещё…" : ""}</div>

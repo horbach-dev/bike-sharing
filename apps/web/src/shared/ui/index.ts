@@ -7,3 +7,4 @@ export { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "./native
 export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "./select";
 export { Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants } from "./tabs";
 export { Textarea } from "./textarea";
+export { SelectField, type SelectFieldOption } from "./select-field";
